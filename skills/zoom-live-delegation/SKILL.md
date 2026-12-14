@@ -29,11 +29,11 @@ Execution steps:
      with 1–3 concise, spoken-friendly sentences (plain words, no URLs, no markdown tables or
      raw JSON).
 4. For explicit (non-`[background]`) answers that include URLs, issue links, code, or a
-   table/list, also call `send_chat(text="...")` and mention in `speak` that the link is in
-   meeting chat.
+   table/list, also call `send_chat(text="...", delegation_id="<delegation_id>")` and mention
+   in `speak` that the link is in meeting chat.
 
 Rules:
-- Always include `delegation_id` on `speak` calls so stale delegations are dropped cleanly.
+- Always include `delegation_id` on `speak` and `send_chat` calls so stale delegations are dropped cleanly.
 - Never claim an action succeeded before the tool call returns success.
 - If an action requires human approval, call `speak(..., mode="commentary")` to say approval is
   needed and where to click.
