@@ -19,11 +19,18 @@ Execution steps:
 2. When work spans multiple tool calls, send a brief silent progress note via
    `speak(text="...", mode="thinking", delegation_id="<delegation_id>")` so Stevin can answer
    "still checking?" without starting a duplicate run.
-3. Once you have the verified result, call
-   `speak(text="...", mode="commentary", delegation_id="<delegation_id>")` with 1–3 concise,
-   spoken-friendly sentences (plain words, no URLs, no markdown tables or raw JSON).
-4. When the answer includes URLs, issue links, code, or a table/list, also call
-   `send_chat(text="...")` and mention in `speak` that the link is in meeting chat.
+3. Once you have the verified result:
+   - If `task` starts with `[background]` (speculative background exploration while the team is
+     discussing an implementation, PR, or issue), call
+     `speak(text="...", mode="thinking", delegation_id="<delegation_id>")` with the concise
+     verified facts (file paths, behavior, PR status) so Stevin absorbs them silently without
+     interrupting the call. Do NOT call `mode="commentary"` for `[background]` tasks.
+   - Otherwise, call `speak(text="...", mode="commentary", delegation_id="<delegation_id>")`
+     with 1–3 concise, spoken-friendly sentences (plain words, no URLs, no markdown tables or
+     raw JSON).
+4. For explicit (non-`[background]`) answers that include URLs, issue links, code, or a
+   table/list, also call `send_chat(text="...")` and mention in `speak` that the link is in
+   meeting chat.
 
 Rules:
 - Always include `delegation_id` on `speak` calls so stale delegations are dropped cleanly.
