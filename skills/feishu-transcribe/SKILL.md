@@ -18,18 +18,21 @@ when and for whom — never how.
      link was transcribed before; the tool answers that itself. Say a transcript was
      re-used, or that nothing was paid for, ONLY when its reply said so.
    Both take `language`: pass it whenever the chat says what was spoken (see the tool's
-   own description for the codes), and carry it into the background goal. Both are SLOW
-   (minutes): ALWAYS run them in a background task — no exceptions: a rejected card or a
-   foreground run earlier in the chat decided only THAT recording, never the next one.
-   In the current turn reply first that transcription has started and they will be
-   notified. Both return an `[artifact af_…]` handle card.
+   own description for the codes), and carry it into the background goal if there is one. Both
+   are SLOW (minutes). Where they run depends on your tools:
+   - You have run_in_background: ALWAYS use it — no exceptions: a rejected card or a
+     foreground run earlier in the chat decided only THAT recording, never the next one.
+     Reply first that transcription has started and they will be notified.
+   - You do not: call the tool in this turn and finish the flow here. Never tell the
+     user you will continue in the background or notify them later.
+   Both return an `[artifact af_…]` handle card.
 2. read_artifact(af_id, section="s03") — the transcript lives in storage, complete and
    never truncated, whatever the chat history shows. The card is its table of contents;
    read sections on demand. section="" lists the sections.
 3. attach_artifact(af_id, share_with=[…]) — creates the Feishu doc AND grants view
    access in one call. Empty share_with = the requester only.
 
-Background-task recipe (the goal is the ONLY thing that survives into the task — put
+Background-task recipe, only with run_in_background (the goal is the ONLY thing that survives into the task — put
 the ids or the link in it verbatim):
 
   Goal: transcribe the recording from [attachment message_id=om_… file_key=file_v3_…
@@ -49,7 +52,7 @@ WhatsApp voice notes — decide from the attachment line's own signals:
   your reply, and never narrate "transcription complete" — they said something, so
   respond to it.
 - `ptt=true` but longer than ~2 minutes, any named audio FILE (m4a/wav/mp3 upload),
-  or no `secs` at all: the full flow below — background task, then a doc.
+  or no `secs` at all: the full flow above, then a doc.
 - They explicitly asked for a transcript/doc of a voice note: honor the ask; the
   short-note rule only decides the DEFAULT.
 
@@ -62,7 +65,8 @@ Your judgment:
   and reply with the link + a short summary taken from the card. A brief voice note →
   just act on its content; publish only if asked.
 - Several recordings at once (a base view, a row range): read the rows first, then put
-  every link in ONE goal, verbatim, and say what to do with each result. Never invent
+  every link in ONE goal, verbatim, and say what to do with each result; without
+  run_in_background, transcribe them one after another in this turn. Never invent
   or complete a URL — a link you did not read from a record does not exist.
 - Who sees the doc: default is the requester. In a GROUP chat, offer to share with the
   whole group — that is share_with=["<this chat's oc_ id>"], one entry, never a member
